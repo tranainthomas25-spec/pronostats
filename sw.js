@@ -1,4 +1,4 @@
-const CACHE = 'pronostats-v39';
+const CACHE = 'pronostats-v40';
 const SHELL = ['./', 'index.html', 'pronos.js', 'ligues.js', 'reussite.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {

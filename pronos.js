@@ -20,6 +20,23 @@
 .ring b small{font-size:14px}
 .ring.sm{width:52px;height:52px}.ring.sm::before{inset:5px}.ring.sm b{font-size:16px}.ring.sm b small{font-size:10px}
 .heros,.combos{display:grid;gap:12px}
+.avb{display:flex;align-items:center;gap:12px;width:100%;margin:12px 0 4px;padding:13px 14px;border-radius:18px;border:1.5px solid #C0392B;background:linear-gradient(135deg,#3A0F12,#0F2A1C);color:var(--text);text-align:left;cursor:pointer;font:inherit}
+.avb .i{font-size:30px}.avb b{display:block;font:700 20px "Barlow Condensed",sans-serif;color:#F5D06F}.avb small{color:#E8DCC0;font-size:12.5px}
+.avb .go{margin-left:auto;background:#C0392B;color:#fff;border-radius:12px;padding:7px 10px;font-weight:700;font-size:13px;white-space:nowrap;animation:avp 1.6s infinite}
+@keyframes avp{50%{transform:scale(1.07)}}
+.avg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.avc{aspect-ratio:1;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1.5px solid rgba(255,255,255,.08);background:linear-gradient(150deg,#1B3A2A,#10241A);position:relative;cursor:default;font:inherit;color:var(--text)}
+.avc:nth-child(3n){background:linear-gradient(150deg,#4A1518,#2A0C0E)}.avc:nth-child(4n+1){background:linear-gradient(150deg,#3A2F12,#201A0A)}
+.avc b{font:700 26px "Barlow Condensed",sans-serif;color:#F5D06F}.avc small{font-size:10.5px;color:#E8DCC0;margin-top:2px}
+.avc.fut{opacity:.55}.avc.rate{opacity:.35;filter:grayscale(.7)}
+.avc.auj{border-color:#F5D06F;box-shadow:0 0 0 2px rgba(245,208,111,.35),0 0 18px rgba(245,208,111,.35);cursor:pointer;animation:avp 1.6s infinite}
+.avc.ouv{cursor:pointer;border-color:rgba(245,208,111,.5)}.avc .r{position:absolute;top:3px;right:5px;font-size:13px}
+.avm{margin-top:14px;padding:16px;border-radius:18px;border:1.5px solid #F5D06F;background:linear-gradient(160deg,#3A0F12,#121A2E 75%);animation:avo .5s ease-out}
+@keyframes avo{from{transform:rotateY(90deg) scale(.8);opacity:0}to{transform:none;opacity:1}}
+.avm h3{margin:0 0 4px;font:700 22px "Barlow Condensed",sans-serif;color:#F5D06F}
+.avm .s{font-size:18px;font-weight:700;margin:6px 0 2px}.avm .m{color:var(--muted);font-size:12.5px}
+.avk{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:10px}.avk>div{background:rgba(255,255,255,.05);border-radius:12px;padding:8px;text-align:center}
+.avk small{display:block;color:var(--muted);font-size:11px}.avk b{font:700 22px "Barlow Condensed",sans-serif}
 .cav{margin:12px 0 4px;padding:14px;border-radius:18px;background:linear-gradient(160deg,#2B2410,#121A2E 70%);border:1.5px solid var(--gold);box-shadow:0 6px 24px rgba(212,175,55,.15)}
 .cavh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
 .cavh b{font:700 22px "Barlow Condensed",sans-serif;color:var(--gold2)}.cavh span{color:var(--muted);font-size:12px}
@@ -385,7 +402,7 @@
     const jours = `<div class="rk">${JOURS.map(j => `<button class="rkb ${j.id === jourP ? 'on' : ''}" data-jour="${j.id}">${j.nom}<small>${j.d == null ? 'tous les matchs' : futurs().filter(x => ecartJour(x.date) === j.d).length + ' match(s)'}</small></button>`).join('')}</div>`;
     if (!futurs().length) return `<div class="empty">Pas encore de pronos.<br>Ils arrivent à la prochaine mise à jour (toutes les heures).</div>`;
     const tous = duJour();
-    if (!tous.length) return blocLive() + blocComboAV() + resumeBilan() + jours + `<div class="empty">Aucun match ${jourP === 'auj' ? "aujourd'hui" : 'demain'} 😴<br>Regarde ${jourP === 'auj' ? 'demain' : 'les 7 prochains jours'} juste au-dessus.</div>`;
+    if (!tous.length) return blocAvent() + blocLive() + blocComboAV() + resumeBilan() + jours + `<div class="empty">Aucun match ${jourP === 'auj' ? "aujourd'hui" : 'demain'} 😴<br>Regarde ${jourP === 'auj' ? 'demain' : 'les 7 prochains jours'} juste au-dessus.</div>`;
     const comps = [...new Set(tous.map(x => x.comp))];
     if (compP !== 'Tous' && !comps.includes(compP)) compP = 'Tous';
     const liste = tous.filter(x => compP === 'Tous' || x.comp === compP);
@@ -393,7 +410,7 @@
     const sels = selections(nv, liste);
     const fiables = sels.filter(s => !faible(s.x));
 
-    let h = blocLive() + blocComboAV() + resumeBilan() + jours + `<div class="rk" style="margin-top:8px">${NIVEAUX.map(n => `<button class="rkb ${n.id === nv.id ? 'on' : ''}" data-niv="${n.id}">${n.nom}<small>${n.sous}</small></button>`).join('')}</div>`;
+    let h = blocAvent() + blocLive() + blocComboAV() + resumeBilan() + jours + `<div class="rk" style="margin-top:8px">${NIVEAUX.map(n => `<button class="rkb ${n.id === nv.id ? 'on' : ''}" data-niv="${n.id}">${n.nom}<small>${n.sous}</small></button>`).join('')}</div>`;
     h += chips(comps, compP, 'pcomp');
 
     const quand = jourP === 'auj' ? 'du jour' : jourP === 'dem' ? 'de demain' : 'de la semaine';
@@ -671,6 +688,129 @@
   }
 
 
+
+  /* ---------- 🎄 CALENDRIER DE L'AVENT : une case par jour du 1er au 24 décembre, un pari mystère à cote ≥ 1,50 ---------- */
+  const AV_CLE = 'ps_avent_' + new Date().getFullYear(), AV_COTE = 1.5, AV_DEBUT = 3;   // cases 1 et 2 = bonus (lancement le 3 décembre)
+  const AV_ORDRE = [7, 15, 3, 20, 11, 1, 24, 9, 17, 5, 13, 22, 2, 19, 8, 14, 23, 4, 10, 18, 6, 21, 12, 16];
+  const avLire = () => { try { return JSON.parse(localStorage.getItem(AV_CLE)) || {}; } catch (e) { return {}; } };
+  const avEcrire = o => { try { localStorage.setItem(AV_CLE, JSON.stringify(o)); } catch (e) {} };
+  const avJour = () => { const n = new Date(); return n.getMonth() === 11 ? n.getDate() : 0; };   // jour de décembre (0 hors décembre)
+  const avActif = () => { const n = new Date(); return n.getMonth() === 11 && n.getDate() <= 31; };
+  /** Règle un pari à partir du score final (marchés de la feuille Google uniquement). */
+  function avRegle(m, h, a) {
+    const t = h + a;
+    const R = { 'Over 1,5 match': t >= 2, 'Over 2,5 match': t >= 3, 'Over 3,5 match': t >= 4,
+      'Domicile Over 0,5': h >= 1, 'Domicile Over 1,5': h >= 2, 'Domicile Over 2,5': h >= 3,
+      'Extérieur Over 0,5': a >= 1, 'Extérieur Over 1,5': a >= 2, 'Extérieur Over 2,5': a >= 3,
+      'Les deux équipes marquent – Oui': h > 0 && a > 0, 'Les deux équipes marquent – Non': !(h > 0 && a > 0),
+      'Victoire domicile (1)': h > a, 'Match nul (N)': h === a, 'Victoire extérieur (2)': a > h,
+      'Double chance 1N': h >= a, 'Double chance N2': a >= h, 'Double chance 12': h !== a };
+    return m in R ? R[m] : null;
+  }
+  /** Choisit le pari mystère : le plus probable des paris dont la cote juste est ≥ 1,50 (et qui reste à ~1,50 chez un bookmaker). */
+  function avChoisir() {
+    const pris = new Set(Object.values(avLire()).filter(Boolean).map(b => b.comp + '|' + b.date + '|' + b.dom + '|' + b.m));
+    const now = Date.now(), fin = new Date(); fin.setHours(23, 59, 59, 999);
+    const ratio = (comp, m) => { let ok = 0, sp = 0, n = 0;
+      (D.bilan || []).forEach(b => { if (b.per === 'tout' && b.type === 'mk' && b.comp === comp && b.cle === m) { ok += b.ok; sp += b.sp; n += b.n; } });
+      return n >= 15 && sp ? Math.max(0.85, Math.min(1.04, ok / sp)) : 0.97; };
+    const cand = limite => {
+      let best = null;
+      (D.pronos || []).forEach(x => {
+        const t = +new Date(x.date);
+        if (t < now + 15 * 60e3 || t > limite || faible(x) || !x.p) return;
+        Object.keys(x.p).forEach(m => {
+          const p = x.p[m]; if (avRegle(m, 0, 0) === null || !(p >= 0.52 && p <= 0.63) || pris.has(x.comp + '|' + x.date + '|' + x.dom + '|' + m)) return;   // cote juste ≈ 1,59 – 1,92 : le bookmaker propose encore ≥ 1,50
+          const pc = p * ratio(x.comp, m);
+          if (!best || pc > best.pc) best = { x: x, m: m, p: p, pc: pc };
+        });
+      });
+      return best;
+    };
+    const b = cand(+fin) || cand(now + 30 * 3600e3);
+    if (!b) return null;
+    return { comp: b.x.comp, dom: b.x.dom, ext: b.x.ext, date: b.x.date, m: b.m, lib: lib(b.m, b.x), p: b.pc,
+      cmin: Math.max(AV_COTE, Math.round(1 / b.pc * 1.03 * 100) / 100), ouvert: Date.now() };
+  }
+  /** Va chercher le score final des paris mystère terminés (ESPN, sinon les résultats de la feuille). */
+  async function avReglerTout() {
+    const A = avLire(); let maj = false;
+    for (const j of Object.keys(A)) {
+      const b = A[j]; if (!b || b.res != null || Date.now() - new Date(b.date) < 115 * 60e3) continue;
+      let sc = null;
+      const r = (D.resultats || []).find(m => m.comp === b.comp && m.statut !== 'EN COURS' && ecartJour(m.date) === ecartJour(b.date) && proche(b.dom, [m.dom]) >= 2 && proche(b.ext, [m.ext]) >= 2);
+      if (r) { const [h, a] = String(r.score).split('-').map(v => parseInt(v, 10)); if (h >= 0 && a >= 0) sc = [h, a]; }
+      if (!sc && slugDe(b.comp)) {
+        try {
+          const jj = await fetch(ESPN + slugDe(b.comp) + '/scoreboard?dates=' + ymd(new Date(b.date))).then(r => r.ok ? r.json() : null);
+          ((jj && jj.events) || []).forEach(e => { const c = e.competitions && e.competitions[0]; if (!c || !e.status.type.completed) return;
+            const h = c.competitors.find(t => t.homeAway === 'home'), a = c.competitors.find(t => t.homeAway === 'away');
+            if (proche(b.dom, nomsEq(h.team)) + proche(b.ext, nomsEq(a.team)) >= 3) sc = [+h.score, +a.score]; });
+        } catch (e) {}
+      }
+      if (sc) { b.score = sc.join('-'); b.res = avRegle(b.m, sc[0], sc[1]); maj = true; }
+    }
+    if (maj) { avEcrire(A); if (!$('#veil').classList.contains('hidden') && document.getElementById('avCal')) ficheAvent(); else if (tab === 'pronos') rendre(); }
+  }
+  const avBilan = A => { const off = Object.keys(A).filter(n => +n >= AV_DEBUT && A[n]).map(n => A[n]);
+    return { g: off.filter(b => b.res === true).length, r: off.filter(b => b.res != null).length }; };
+  const avBonusDispo = A => { const j = avJour(); return j >= 1 && j <= 24 ? [1, 2].filter(n => !A[n]).length : 0; };
+  function blocAvent() {
+    if (!avActif() || !D) return '';
+    const j = avJour(), A = avLire(), aOuvrir = j >= AV_DEBUT && j <= 24 && !A[j], bonus = avBonusDispo(A);
+    const { g: gagnes, r: regles } = avBilan(A);
+    const txt = j > 24 ? 'Bilan du calendrier : ' + gagnes + '/' + regles + ' paris mystère gagnés'
+      : aOuvrir ? 'La case n°' + j + ' t\'attend : un pari mystère à cote 1,50 ou plus'
+      : j < AV_DEBUT ? 'Ça commence officiellement demain ! ' + (bonus ? bonus + ' case' + (bonus > 1 ? 's' : '') + ' bonus à ouvrir en attendant' : 'Tes cases bonus sont ouvertes')
+      : 'Case n°' + j + ' ouverte · ' + gagnes + '/' + regles + ' gagnés';
+    return `<button class="avb" data-avent="1"><span class="i">🎄</span><span><b>Calendrier de l'Avent</b><small>${txt}</small></span>${aOuvrir || bonus ? '<span class="go">Ouvrir 🎁</span>' : ''}</button>`;
+  }
+  function carteAvent(n, b) {
+    const etat = b.res === true ? '✅ Gagné' : b.res === false ? '❌ Perdu' : new Date(b.date) < new Date() ? '⏳ En cours' : '⏳ À jouer';
+    return `<div class="avm"><h3>🎁 Case n°${n} · ${n < AV_DEBUT ? 'pari bonus' : 'pari mystère'}</h3>
+      <div class="s">${esc(b.lib)}</div>
+      <div class="m">${esc(b.dom)} – ${esc(b.ext)} · ${esc(b.comp)} · ${esc(libJour(b.date))} ${heure(b.date)}${b.score ? ' · score final ' + esc(b.score) : ''}</div>
+      <div class="avk"><div><small>Chances</small><b>${pct(b.p)} %</b></div><div><small>Cote mini</small><b style="color:#4ADE80">${b.cmin.toFixed(2).replace('.', ',')}</b></div><div><small>Statut</small><b style="font-size:16px">${etat}</b></div></div>
+      ${b.res == null ? `<div class="reu">💡 Joue-le seulement si ton bookmaker le propose à <b>${b.cmin.toFixed(2).replace('.', ',')}</b> ou plus, avec une petite mise (1 à 2 % de ta bankroll). Le résultat s'affiche tout seul après le match.</div>
+      <button class="primary" data-avadd="${n}" style="margin-top:10px">+ Ajouter à Mes paris</button>` : ''}</div>`;
+  }
+  function ficheAvent(focus) {
+    const j = avJour(), A = avLire();
+    const { g: gagnes, r: regles } = avBilan(A);
+    const cases = AV_ORDRE.map(n => {
+      const b = A[n];
+      if (b) return `<button class="avc ouv" data-avj="${n}"><span class="r">${b.res === true ? '✅' : b.res === false ? '❌' : '⏳'}</span><b>${n}</b><small>${esc(b.lib.length > 15 ? b.lib.slice(0, 14) + '…' : b.lib)}</small></button>`;
+      if (n < AV_DEBUT && j >= 1 && j <= 24) return `<button class="avc auj" data-avj="${n}"><b>${n}</b><small>🎁 Bonus</small></button>`;
+      if (n === j) return `<button class="avc auj" data-avj="${n}"><b>${n}</b><small>🎁 Ouvrir</small></button>`;
+      if (n < j) return `<div class="avc rate"><b>${n}</b><small>passée</small></div>`;
+      return `<div class="avc fut"><b>${n}</b><small>🔒</small></div>`;
+    }).join('');
+    const f = focus || (A[j] ? j : null);
+    ouvrir(`<h2 style="margin:0">🎄 Calendrier de l'Avent</h2>
+      <div class="m" style="color:var(--muted);margin-top:4px">Chaque jour jusqu'au 24 décembre, une case s'ouvre avec un pari mystère choisi par le modèle parmi les matchs du jour, à cote <b>1,50 minimum</b>. Lancement officiel le 3 décembre : les cases 1 et 2 sont des bonus, hors bilan.${regles ? ` Bilan : <b>${gagnes}/${regles}</b> gagnés.` : ''}</div>
+      <div id="avCal">${f && A[f] ? carteAvent(f, A[f]) : ''}<div class="avg">${cases}</div></div>`);
+    const sh = $('#sheet');
+    sh.querySelectorAll('[data-avj]').forEach(el => el.onclick = () => {
+      const n = +el.dataset.avj, A2 = avLire();
+      if (!A2[n]) {
+        if (n !== avJour() && !(n < AV_DEBUT && avJour() >= 1 && avJour() <= 24)) return;
+        const b = avChoisir();
+        if (!b) { el.innerHTML = '<b>' + n + '</b><small>Reviens plus tard</small>'; return; }
+        A2[n] = b; avEcrire(A2);
+        if (tab === 'pronos') rendre();
+      }
+      ficheAvent(n);
+    });
+    sh.querySelectorAll('[data-avadd]').forEach(el => el.onclick = () => {
+      const b = avLire()[+el.dataset.avadd]; if (!b) return;
+      fermer(); formPari(b.dom + ' - ' + b.ext);
+      $('#pType').value = TYPE(b.m);
+      const lab = document.createElement('div'); lab.className = 'gain';
+      lab.innerHTML = `<span>🎄 Pari mystère</span><b style="font-size:15px">${esc(b.lib)}</b>`;
+      $('#fPari').insertBefore(lab, $('#fPari').firstChild);
+    });
+  }
+
   /* ---------- 💰 COMBO À JOUER : 2-3 sélections « Sûr » sur des matchs différents, probas corrigées par le bilan ---------- */
   let comboAV = null;
   function calcComboAV() {
@@ -900,6 +1040,8 @@
   }
   setInterval(majLive, 30000);
   setInterval(majCompos, 3 * 60e3);
+  setTimeout(avReglerTout, 6000);
+  setInterval(avReglerTout, 10 * 60e3);
   setTimeout(majCompos, 4000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) majCompos(); });
   setTimeout(majLive, 2500);
@@ -932,6 +1074,7 @@
     const mb = e.target.closest('[data-modeb]');
     if (mb) { modeB = mb.dataset.modeb; try { localStorage.setItem('ps_modeb', modeB); } catch (er) {} rendre(); return; }
     if (e.target.closest('[data-bilan]')) { ficheBilan(); return; }
+    if (e.target.closest('[data-avent]')) { ficheAvent(); return; }
     const cl = e.target.closest('[data-cavl]');
     if (cl && comboAV) { const l = comboAV.legs[+cl.dataset.cavl]; ficheMatch(l.x, l.m); return; }
     if (e.target.closest('[data-cav]') && comboAV) {
