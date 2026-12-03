@@ -30,7 +30,7 @@
 .avc b{font:700 26px "Barlow Condensed",sans-serif;color:#F5D06F}.avc small{font-size:10.5px;color:#E8DCC0;margin-top:2px}
 .avc.fut{opacity:.55}.avc.rate{opacity:.35;filter:grayscale(.7)}
 .avc.auj{border-color:#F5D06F;box-shadow:0 0 0 2px rgba(245,208,111,.35),0 0 18px rgba(245,208,111,.35);cursor:pointer;animation:avp 1.6s infinite}
-.avc.ouv{cursor:pointer;border-color:rgba(245,208,111,.5)}.avc .r{position:absolute;top:3px;right:5px;font-size:13px}
+.avc.ouv{cursor:pointer;border-color:rgba(245,208,111,.5)}.avc.fini small{font-weight:700;font-size:11.5px}.avc.gg{border-color:#4ADE80;background:linear-gradient(150deg,#14432A,#0B2417)!important}.avc.pp{border-color:#F87171;background:linear-gradient(150deg,#4A1518,#2A0C0E)!important;opacity:.8}.avc .r{position:absolute;top:3px;right:5px;font-size:13px}
 .avm{margin-top:14px;padding:16px;border-radius:18px;border:1.5px solid #F5D06F;background:linear-gradient(160deg,#3A0F12,#121A2E 75%);animation:avo .5s ease-out}
 @keyframes avo{from{transform:rotateY(90deg) scale(.8);opacity:0}to{transform:none;opacity:1}}
 .avm h3{margin:0 0 4px;font:700 22px "Barlow Condensed",sans-serif;color:#F5D06F}
@@ -754,7 +754,8 @@
   }
   const avBilan = A => { const off = Object.keys(A).filter(n => +n >= AV_DEBUT && A[n]).map(n => A[n]);
     return { g: off.filter(b => b.res === true).length, r: off.filter(b => b.res != null).length }; };
-  const avBonusDispo = A => { const j = avJour(); return j >= 1 && j <= 24 ? [1, 2].filter(n => !A[n]).length : 0; };
+  const avBonusOuvert = () => { const j = avJour(); return j >= 1 && j < AV_DEBUT; };   // les cases bonus ne s'ouvraient qu'avant le 3 décembre
+  const avBonusDispo = A => avBonusOuvert() ? [1, 2].filter(n => !A[n]).length : 0;
   function blocAvent() {
     if (!avActif() || !D) return '';
     const j = avJour(), A = avLire(), aOuvrir = j >= AV_DEBUT && j <= 24 && !A[j], bonus = avBonusDispo(A);
@@ -766,12 +767,14 @@
     return `<button class="avb" data-avent="1"><span class="i">🎄</span><span><b>Calendrier de l'Avent</b><small>${txt}</small></span>${aOuvrir || bonus ? '<span class="go">Ouvrir 🎁</span>' : ''}</button>`;
   }
   function carteAvent(n, b) {
+    const passe = n < avJour();
     const etat = b.res === true ? '✅ Gagné' : b.res === false ? '❌ Perdu' : new Date(b.date) < new Date() ? '⏳ En cours' : '⏳ À jouer';
     return `<div class="avm"><h3>🎁 Case n°${n} · ${n < AV_DEBUT ? 'pari bonus' : 'pari mystère'}</h3>
       <div class="s">${esc(b.lib)}</div>
       <div class="m">${esc(b.dom)} – ${esc(b.ext)} · ${esc(b.comp)} · ${esc(libJour(b.date))} ${heure(b.date)}${b.score ? ' · score final ' + esc(b.score) : ''}</div>
       <div class="avk"><div><small>Chances</small><b>${pct(b.p)} %</b></div><div><small>Cote mini</small><b style="color:#4ADE80">${b.cmin.toFixed(2).replace('.', ',')}</b></div><div><small>Statut</small><b style="font-size:16px">${etat}</b></div></div>
-      ${b.res == null ? `<div class="reu">💡 Joue-le seulement si ton bookmaker le propose à <b>${b.cmin.toFixed(2).replace('.', ',')}</b> ou plus, avec une petite mise (1 à 2 % de ta bankroll). Le résultat s'affiche tout seul après le match.</div>
+      ${passe ? `<div class="reu">🔒 Case fermée : ce jour est passé.${b.res == null ? ' Le résultat s\'affichera dès la fin du match.' : ''}</div>` : ''}
+      ${b.res == null && !passe ? `<div class="reu">💡 Joue-le seulement si ton bookmaker le propose à <b>${b.cmin.toFixed(2).replace('.', ',')}</b> ou plus, avec une petite mise (1 à 2 % de ta bankroll). Le résultat s'affiche tout seul après le match.</div>
       <button class="primary" data-avadd="${n}" style="margin-top:10px">+ Ajouter à Mes paris</button>` : ''}</div>`;
   }
   function ficheAvent(focus) {
@@ -779,21 +782,22 @@
     const { g: gagnes, r: regles } = avBilan(A);
     const cases = AV_ORDRE.map(n => {
       const b = A[n];
+      if (b && n < j && b.res != null) return `<button class="avc ouv fini ${b.res ? 'gg' : 'pp'}" data-avj="${n}"><span class="r">🔒</span><b>${n}</b><small>${b.res ? '✅ Gagné' : '❌ Perdu'}</small></button>`;
       if (b) return `<button class="avc ouv" data-avj="${n}"><span class="r">${b.res === true ? '✅' : b.res === false ? '❌' : '⏳'}</span><b>${n}</b><small>${esc(b.lib.length > 15 ? b.lib.slice(0, 14) + '…' : b.lib)}</small></button>`;
-      if (n < AV_DEBUT && j >= 1 && j <= 24) return `<button class="avc auj" data-avj="${n}"><b>${n}</b><small>🎁 Bonus</small></button>`;
+      if (n < AV_DEBUT && avBonusOuvert()) return `<button class="avc auj" data-avj="${n}"><b>${n}</b><small>🎁 Bonus</small></button>`;
       if (n === j) return `<button class="avc auj" data-avj="${n}"><b>${n}</b><small>🎁 Ouvrir</small></button>`;
-      if (n < j) return `<div class="avc rate"><b>${n}</b><small>passée</small></div>`;
+      if (n < j) return `<div class="avc rate"><span class="r">🔒</span><b>${n}</b><small>${n < AV_DEBUT ? 'bonus passé' : 'passée'}</small></div>`;
       return `<div class="avc fut"><b>${n}</b><small>🔒</small></div>`;
     }).join('');
     const f = focus || (A[j] ? j : null);
     ouvrir(`<h2 style="margin:0">🎄 Calendrier de l'Avent</h2>
-      <div class="m" style="color:var(--muted);margin-top:4px">Chaque jour jusqu'au 24 décembre, une case s'ouvre avec un pari mystère choisi par le modèle parmi les matchs du jour, à cote <b>1,50 minimum</b>. Lancement officiel le 3 décembre : les cases 1 et 2 sont des bonus, hors bilan.${regles ? ` Bilan : <b>${gagnes}/${regles}</b> gagnés.` : ''}</div>
+      <div class="m" style="color:var(--muted);margin-top:4px">Chaque jour jusqu'au 24 décembre, une case s'ouvre avec un pari mystère choisi par le modèle parmi les matchs du jour, à cote <b>1,50 minimum</b>. Une case ne s'ouvre que le jour même : une fois le jour passé, elle est fermée 🔒 avec son résultat. Les cases 1 et 2 étaient des bonus, hors bilan.${regles ? ` Bilan : <b>${gagnes}/${regles}</b> gagnés.` : ''}</div>
       <div id="avCal">${f && A[f] ? carteAvent(f, A[f]) : ''}<div class="avg">${cases}</div></div>`);
     const sh = $('#sheet');
     sh.querySelectorAll('[data-avj]').forEach(el => el.onclick = () => {
       const n = +el.dataset.avj, A2 = avLire();
       if (!A2[n]) {
-        if (n !== avJour() && !(n < AV_DEBUT && avJour() >= 1 && avJour() <= 24)) return;
+        if (n !== avJour() && !(n < AV_DEBUT && avBonusOuvert())) return;
         const b = avChoisir();
         if (!b) { el.innerHTML = '<b>' + n + '</b><small>Reviens plus tard</small>'; return; }
         A2[n] = b; avEcrire(A2);
